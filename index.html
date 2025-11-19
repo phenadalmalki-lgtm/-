@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة جمع التفاحات</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #e0f2fe, #fef9c3);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .game-container {
+      width: 100vw;
+      height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #1f2933;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #4b5563;
+    }
+
+    /* Progress */
+    .progress-wrapper {
+      margin-top: 8px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #dbeafe;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 0.3s ease-out;
+    }
+
+    /* Apples area */
+    .apples-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .boxes-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .apple-box {
+      background: #ffffffaa;
+      border-radius: 16px;
+      padding: 8px;
+      min-width: 90px;
+      min-height: 80px;
+      border: 2px solid #bfdbfe;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .apple-box-label {
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    .apples {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      font-size: 1.6rem;
+    }
+
+    .operator {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1f2937;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .question-text {
+      text-align: center;
+      font-size: 1rem;
+      color: #374151;
+      margin-top: 4px;
+    }
+
+    /* Choices */
+    .choices-wrapper {
+      margin-top: 4px;
+    }
+
+    .choices-title {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    .choices-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-width: 60px;
+      padding: 10px 0;
+      border-radius: 999px;
+      border: none;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+      touch-action: manipulation;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.6);
+    }
+
+    .footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .badge {
+      background: #ecfdf5;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    .end-screen {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .end-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .end-text {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(90deg, #6366f1, #22c55e);
+      color: #ffffff;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div>
+      <div class="header">
+        <div class="title">لعبة جمع التفاحات 🍎</div>
+        <div class="subtitle">أعداد بسيطة، والمجموع لا يزيد عن ١٠</div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-row">
+          <div id="progress-text">السؤال ١ من ١٠</div>
+          <div id="score-text">الصحيحة: ٠</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- منطقة التفاح -->
+    <div class="apples-area" id="game-screen">
+      <div class="boxes-row">
+        <div class="apple-box">
+          <div class="apple-box-label">الصندوق ١</div>
+          <div class="apples" id="box1-apples"></div>
+        </div>
+
+        <div class="operator">+</div>
+
+        <div class="apple-box">
+          <div class="apple-box-label">الصندوق ٢</div>
+          <div class="apples" id="box2-apples"></div>
+        </div>
+
+        <div class="operator">=</div>
+
+        <div class="apple-box" id="box3">
+          <div class="apple-box-label">إجمالي التفاح الذي اخترته</div>
+          <div class="apples" id="box3-apples"></div>
+        </div>
+      </div>
+
+      <div class="question-text" id="question-text">
+        كم عدد التفاحات كلها معًا؟
+      </div>
+
+      <div class="choices-wrapper">
+        <div class="choices-title">اضغط على العدد الصحيح 👇</div>
+        <div class="choices-row" id="choices-row">
+          <!-- الأزرار تتولد من JavaScript -->
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="badge">
+          🔢 من ١ إلى ٩ &nbsp; | &nbsp; المجموع ≤ ١٠
+        </div>
+        <div id="streak-text">سلسلة صحيحة: ٠</div>
+      </div>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div class="end-screen hidden" id="end-screen">
+      <div class="end-title">👏 أحسنت!</div>
+      <div class="end-text" id="end-text"></div>
+      <button class="btn-primary" id="restart-btn">إعادة اللعب</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      totalQuestions: 10,
+      currentQuestion: 0,
+      correctCount: 0,
+      streak: 0,
+      correctAnswer: null,
+      isLocked: false
+    };
+
+    const box1Apples = document.getElementById("box1-apples");
+    const box2Apples = document.getElementById("box2-apples");
+    const box3Apples = document.getElementById("box3-apples");
+    const box3 = document.getElementById("box3");
+    const choicesRow = document.getElementById("choices-row");
+    const progressFill = document.getElementById("progress-fill");
+    const progressText = document.getElementById("progress-text");
+    const scoreText = document.getElementById("score-text");
+    const streakText = document.getElementById("streak-text");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+    const endText = document.getElementById("end-text");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function renderApples(container, count) {
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement("span");
+        span.textContent = "🍎";
+        container.appendChild(span);
+      }
+    }
+
+    function updateHeader() {
+      const qNum = state.currentQuestion + 1;
+      progressText.textContent = `السؤال ${qNum} من ${state.totalQuestions}`;
+      scoreText.textContent = `الصحيحة: ${state.correctCount}`;
+      streakText.textContent = `سلسلة صحيحة: ${state.streak}`;
+      const percent = Math.round((state.currentQuestion / state.totalQuestions) * 100);
+      progressFill.style.width = percent + "%";
+    }
+
+    function createQuestion() {
+      if (state.currentQuestion >= state.totalQuestions) {
+        showEndScreen();
+        return;
+      }
+
+      state.isLocked = false;
+      box3Apples.innerHTML = "";
+      box3.style.borderColor = "#bfdbfe";
+
+      // نختار أعداد بسيطة بحيث المجموع لا يزيد عن ١٠
+      let a, b;
+      do {
+        a = randInt(1, 9);
+        b = randInt(1, 9);
+      } while (a + b > 10);
+
+      const correct = a + b;
+      state.correctAnswer = correct;
+
+      renderApples(box1Apples, a);
+      renderApples(box2Apples, b);
+
+      // توليد خيارات (من ١ إلى ١٠)
+      const options = new Set();
+      options.add(correct);
+      while (options.size < 4) {
+        const candidate = randInt(1, 10);
+        options.add(candidate);
+      }
+
+      const optionsArray = shuffle(Array.from(options));
+      choicesRow.innerHTML = "";
+
+      optionsArray.forEach((value) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = value;
+        btn.addEventListener("click", () => handleChoice(value));
+        choicesRow.appendChild(btn);
+      });
+
+      updateHeader();
+    }
+
+    function handleChoice(value) {
+      if (state.isLocked) return;
+      state.isLocked = true;
+
+      // نعرض في الصندوق الثالث عدد التفاحات الذي اختاره الطفل
+      renderApples(box3Apples, value);
+
+      // نغيّر لون الإطار (أخضر للصحيح، برتقالي للخطأ)
+      if (value === state.correctAnswer) {
+        state.correctCount++;
+        state.streak++;
+        box3.style.borderColor = "#22c55e";
+      } else {
+        state.streak = 0;
+        box3.style.borderColor = "#fb923c";
+      }
+
+      updateHeader();
+
+      // الانتقال للسؤال التالي بعد ١.٢ ثانية
+      setTimeout(() => {
+        state.currentQuestion++;
+        createQuestion();
+      }, 1200);
+    }
+
+    function showEndScreen() {
+      gameScreen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+
+      endText.textContent =
+        `أنهيت ${state.totalQuestions} أسئلة. إجاباتك الصحيحة كانت ${state.correctCount}. ` +
+        (state.correctCount === state.totalQuestions
+          ? "ممتاز! كل إجاباتك صحيحة 🎉"
+          : "رائع! جرب مرة أخرى لتحسن نتيجتك 🌟");
+    }
+
+    function resetGame() {
+      state.currentQuestion = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.correctAnswer = null;
+      state.isLocked = false;
+      progressFill.style.width = "0%";
+
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      createQuestion();
+    }
+
+    restartBtn.addEventListener("click", resetGame);
+
+    // تشغيل أول مرة
+    createQuestion();
+  </script>
+</body>
+</html>
